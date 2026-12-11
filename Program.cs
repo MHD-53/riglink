@@ -1,6 +1,11 @@
+using riglink.Options;
+using riglink.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.Configure<MsiRemoteOptions>(builder.Configuration.GetSection("MsiRemote"));
+builder.Services.AddHttpClient<MsiClient>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
