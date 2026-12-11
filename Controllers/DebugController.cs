@@ -17,5 +17,13 @@ namespace riglink.Controllers
             var xml = await _msi.GetRawXmlAsync();
             return Content(xml, "application/xml");
         }
+    
+
+        [HttpGet("parsed")]
+        public async Task<IActionResult> Parsed()
+        {
+            var xml = await _msi.GetRawXmlAsync();
+            return Ok(MsiXmlParser.Parse(xml));
+        }
     }
 }
