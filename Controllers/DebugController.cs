@@ -1,29 +1,39 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using riglink.Options;
 using riglink.Services;
 
-namespace riglink.Controllers
+namespace riglink.Controllers;
+
+[ApiController]
+[Route("api/debug")]
+public class DebugController : ControllerBase
 {
-    [ApiController]
-    [Route("api/debug")]
-    public class DebugController : ControllerBase
+    private readonly MsiClient _msi;
+    private readonly DashboardOptions _dash;
+
+    public DebugController(MsiClient msi, IOptions<DashboardOptions> dash)
     {
-        private readonly MsiClient _msi;
+        _msi = msi;
+        _dash = dash.Value;
+    }
 
-        public DebugController(MsiClient msi) => _msi = msi;
+    [HttpGet("raw")]
+    public async Task<IActionResult> Raw()
+        => Content(await _msi.GetRawXmlAsync(), "application/xml");
 
-        [HttpGet("raw")]
-        public async Task<IActionResult> Raw()
-        {
-            var xml = await _msi.GetRawXmlAsync();
-            return Content(xml, "application/xml");
-        }
-    
+    [HttpGet("parsed")]
+    public async Task<IActionResult> Parsed()
+        => Ok(MsiXmlParser.Parse(await _msi.GetRawXmlAsync()));
 
-        [HttpGet("parsed")]
-        public async Task<IActionResult> Parsed()
-        {
-            var xml = await _msi.GetRawXmlAsync();
-            return Ok(MsiXmlParser.Parse(xml));
-        }
+    [HttpGet("snapshot")]
+    public async Task<IActionResult> Snapshot()
+    {
+        var sensors = MsiXmlParser.Parse(await _msi.GetRawXmlAsync());
+
+        double totalRamMb =
+            GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024.0 / 1024.0;
+
+        return Ok(SnapshotMapper.Build(sensors, _dash.GpuNumber, totalRamMb));
     }
 }
