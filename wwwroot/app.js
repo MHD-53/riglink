@@ -177,11 +177,22 @@ function setStatus(online, text) {
     st.textContent = text;
     document.getElementById('app').classList.toggle('stale', !online);
     document.getElementById('updated').textContent =
-        lastOk ? 'Last update ' + timeText(lastOk) : '';
+        lastOk ? 'Last update ' + timeText(lastOk) + ' · every ' + (intervalMs / 1000) + 's' : '';
 }
-
 // ---------- 4) الاستطلاع الدوري (polling) ----------
 let intervalMs = 1000;
+
+async function loadConfig() {
+    try {
+        const res = await fetch('/api/config');
+        const cfg = await res.json();
+        if (cfg.refreshIntervalMs) intervalMs = cfg.refreshIntervalMs;
+    } catch (e) { /* نبقي القيمة الافتراضية */ }
+
+    // أولوية أعلى: الرابط، مثل /?interval=3000
+    const q = parseInt(new URLSearchParams(window.location.search).get('interval'), 10);
+    if (q >= 500 && q <= 60000) intervalMs = q;
+}
 
 function fetchSnapshot() {
     const request = fetch('/api/snapshot').then(function (res) {
@@ -212,4 +223,4 @@ async function poll() {
     }
     setTimeout(poll, delay);
 }
-poll();
+loadConfig().then(poll);
