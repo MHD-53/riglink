@@ -58,63 +58,65 @@ function level(s) {
     return 'lvl-hot';
 }
 
-function tileGauge(label, s) {
-    const dash = (percent(s) * 2.64).toFixed(1); // المحيط = 2π × 42 ≈ 264
+// ---------- 1) الهيكل: يُبنى مرة واحدة، والقيم فارغة ----------
+function tileGauge(id, label) {
     return `
-    <div class="tile gauge ${level(s)}">
+    <div class="tile gauge" data-id="${id}">
       <svg viewBox="0 0 100 100">
         <circle class="track" cx="50" cy="50" r="42"/>
-        <circle class="arc" cx="50" cy="50" r="42"
-                transform="rotate(-90 50 50)" stroke-dasharray="${dash} 264"/>
-        <text x="50" y="50" class="gv">${fmt(s.value, s.unit)}<tspan class="gu">${unitText(s)}</tspan></text>
+        <circle class="arc" cx="50" cy="50" r="42" transform="rotate(-90 50 50)"/>
+        <text x="50" y="50" class="gv"><tspan class="v"></tspan><tspan class="gu"></tspan></text>
       </svg>
       <div class="label">${label}</div>
     </div>`;
 }
 
-function tileBar(label, s) {
-    let text = fmt(s.value, s.unit);
-    if (s.value !== null && s.unit === 'MB') text += ' / ' + s.max.toFixed(0);
+function tileBar(id, label) {
     return `
-    <div class="tile bar-tile ${level(s)}">
+    <div class="tile bar-tile" data-id="${id}">
       <div class="row">
         <span class="label">${label}</span>
-        <span class="val">${text}<span class="unit">${unitText(s)}</span></span>
+        <span class="val"><span class="v"></span><span class="unit"></span></span>
       </div>
-      <div class="bar"><div class="fill" style="width:${percent(s).toFixed(1)}%"></div></div>
+      <div class="bar"><div class="fill"></div></div>
     </div>`;
 }
 
-function tileNum(label, s, extra) {
+function tileNum(id, label, extra) {
     return `
-    <div class="tile num ${extra || ''}">
+    <div class="tile num ${extra}" data-id="${id}">
       <div class="label">${label}</div>
-      <div class="val">${fmt(s.value, s.unit)}<span class="unit">${unitText(s)}</span></div>
+      <div class="val"><span class="v"></span><span class="unit"></span></div>
     </div>`;
 }
 
 const TILES = {
     gauge: tileGauge,
     bar: tileBar,
-    num: function (l, s) { return tileNum(l, s, ''); },
-    big: function (l, s) { return tileNum(l, s, 'big'); }
+    num: function (id, l) { return tileNum(id, l, ''); },
+    big: function (id, l) { return tileNum(id, l, 'big'); }
 };
 
-function render(d) {
-    const status = document.getElementById('status');
-    status.className = 'status ' + (d.connected ? 'online' : 'offline');
-    status.textContent = d.connected ? 'Connected' : 'Disconnected: ' + d.error;
-    if (!d.connected) return;
-
+// قائمة الحساسات المتاحة الآن
+function collect(d) {
     const groups = buildGroups(d);
-    let html = '';
+    const list = [];
     for (const sec of SECTIONS) {
         const g = groups[sec.group];
-        let tiles = '';
         for (const [key, label, type] of sec.sensors) {
             const s = g ? g[key] : null;
-            if (!s) continue; // حساس مفقود: لا بطاقة
-            tiles += TILES[type](label, s);
+            if (s) list.push({ id: sec.group + '.' + key, label: label, type: type, sec: sec, s: s });
+        }
+    }
+    return list;
+}
+
+function buildStructure(list) {
+    let html = '';
+    for (const sec of SECTIONS) {
+        let tiles = '';
+        for (const it of list) {
+            if (it.sec === sec) tiles += TILES[it.type](it.id, it.label);
         }
         if (tiles) {
             html += `<section class="sec-${sec.group}"><h2>${sec.title}</h2><div class="tiles">${tiles}</div></section>`;
@@ -123,8 +125,91 @@ function render(d) {
     document.getElementById('app').innerHTML = html;
 }
 
-async function load() {
-    const res = await fetch('/api/snapshot');
-    render(await res.json());
+// ---------- 2) التحديث: يغيّر القيم فقط ----------
+function updateTile(it) {
+    const el = document.querySelector('[data-id="' + it.id + '"]');
+    const s = it.s;
+
+    let text = fmt(s.value, s.unit);
+    if (it.type === 'bar' && s.value !== null && s.unit === 'MB') {
+        text += ' / ' + s.max.toFixed(0);
+    }
+    el.querySelector('.v').textContent = text;
+    (el.querySelector('.unit') || el.querySelector('.gu')).textContent = unitText(s);
+
+    el.classList.remove('lvl-ok', 'lvl-warn', 'lvl-hot', 'lvl-accent');
+    el.classList.add(level(s));
+
+    const arc = el.querySelector('.arc');
+    if (arc) arc.style.strokeDasharray = (percent(s) * 2.64).toFixed(1) + ' 264';
+    const fill = el.querySelector('.fill');
+    if (fill) fill.style.width = percent(s).toFixed(1) + '%';
 }
-load();
+
+let signature = '';   // بصمة الحساسات المتاحة: إن تغيّرت نعيد بناء الهيكل
+function showData(d) {
+    const list = collect(d);
+    const sig = list.map(function (it) { return it.id; }).join(',');
+    if (sig !== signature) {
+        buildStructure(list);
+        signature = sig;
+    }
+    list.forEach(updateTile);
+}
+
+// ---------- 3) حالة الاتصال ----------
+const ERRORS = {
+    unauthorized: 'MSI rejected the credentials',
+    unreachable: 'PC or MSI Remote Server not reachable',
+    timeout: 'MSI Remote Server timed out',
+    invalid_xml: 'MSI returned unreadable data'
+};
+let lastOk = null;
+
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function timeText(t) {
+    return pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds());
+}
+
+function setStatus(online, text) {
+    const st = document.getElementById('status');
+    st.className = 'status ' + (online ? 'online' : 'offline');
+    st.textContent = text;
+    document.getElementById('app').classList.toggle('stale', !online);
+    document.getElementById('updated').textContent =
+        lastOk ? 'Last update ' + timeText(lastOk) : '';
+}
+
+// ---------- 4) الاستطلاع الدوري (polling) ----------
+let intervalMs = 1000;
+
+function fetchSnapshot() {
+    const request = fetch('/api/snapshot').then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+    });
+    const timeout = new Promise(function (_, reject) {
+        setTimeout(function () { reject(new Error('timeout')); }, 3000);
+    });
+    return Promise.race([request, timeout]);
+}
+
+async function poll() {
+    let delay = intervalMs;
+    try {
+        const d = await fetchSnapshot();
+        if (d.connected) {
+            lastOk = new Date();
+            showData(d);
+            setStatus(true, 'Connected');
+        } else {
+            setStatus(false, ERRORS[d.error] || 'PC disconnected');
+            delay = Math.max(intervalMs, 2000);
+        }
+    } catch (e) {
+        setStatus(false, 'Dashboard server unreachable');
+        delay = Math.max(intervalMs, 2000);
+    }
+    setTimeout(poll, delay);
+}
+poll();

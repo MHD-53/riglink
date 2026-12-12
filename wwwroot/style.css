@@ -221,3 +221,29 @@ h2 {
     font-size: 2.6rem;
     font-weight: 700;
 }
+
+.right {
+    text-align: right;
+}
+
+.updated {
+    font-size: .65rem;
+    color: var(--muted);
+    margin-top: .15rem;
+}
+
+.arc {
+    transition: stroke-dasharray .6s ease, stroke .6s ease;
+}
+
+.fill {
+    transition: width .6s ease, background-color .6s ease;
+}
+
+main {
+    transition: opacity .4s;
+}
+
+main.stale {
+    opacity: .35;
+}
