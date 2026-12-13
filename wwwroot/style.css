@@ -16,7 +16,7 @@
 }
 
 html {
-    font-size: 2.4vh;
+    font-size: 3.2vh;
 }
 /* كل الأحجام (rem) تتناسب مع ارتفاع الشاشة */
 body {
@@ -41,6 +41,7 @@ header {
 .logo {
     font-weight: 700;
     letter-spacing: .1rem;
+    cursor: pointer;
 }
 
 .status {
@@ -104,7 +105,7 @@ section {
 }
 
 h2 {
-    font-size: .8rem;
+    font-size: 1rem;
     letter-spacing: .15rem;
     color: var(--muted);
     margin-bottom: .6rem;
@@ -118,7 +119,7 @@ h2 {
 }
 
 .label {
-    font-size: .65rem;
+    font-size: .75rem;
     text-transform: uppercase;
     letter-spacing: .08rem;
     color: var(--muted);
@@ -145,10 +146,10 @@ h2 {
 }
 
     .gauge svg {
-        display: block;
-        margin: 0 auto .2rem;
-        width: 6.5rem;
-        height: 6.5rem;
+        flex: 1 1 0;
+        min-height: 0;
+        width: 100%;
+        margin-bottom: .2rem;
     }
 
 .track {
@@ -189,19 +190,19 @@ h2 {
 }
 
 .val {
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     font-weight: 600;
 }
 
 .unit {
-    font-size: .65rem;
+    font-size: .8rem;
     color: var(--muted);
     margin-left: .2rem;
     font-weight: 400;
 }
 
 .bar {
-    height: .45rem;
+    height: .7rem;
     background: var(--track);
     border-radius: .25rem;
     overflow: hidden;
@@ -214,11 +215,11 @@ h2 {
 }
 
 .num .val {
-    font-size: 1.4rem;
+    font-size: 2.2rem;
 }
 
 .num.big .val {
-    font-size: 2.6rem;
+    font-size: 4rem;
     font-weight: 700;
 }
 

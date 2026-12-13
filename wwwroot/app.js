@@ -224,3 +224,12 @@ async function poll() {
     setTimeout(poll, delay);
 }
 loadConfig().then(poll);
+
+document.querySelector('.logo').addEventListener('click', function () {
+  const el = document.documentElement;
+  const request = el.requestFullscreen || el.webkitRequestFullscreen;
+  const leave = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+  if (isFull) leave.call(document);
+  else if (request) request.call(el);
+});
