@@ -8,6 +8,7 @@ public class SharedMemorySource : ISensorSource
 {
     private const string MapName = "MAHMSharedMemory";
     private const uint ExpectedSignature = 0x4D41484D; // "MAHM"
+    private const int MaxAgeSeconds = 5;
 
     public List<SensorReading> Read()
     {
@@ -19,6 +20,11 @@ public class SharedMemorySource : ISensorSource
 
         if (view.ReadUInt32(0) != ExpectedSignature)
             throw new InvalidDataException("Bad MAHM signature");
+
+        uint stamp = view.ReadUInt32(20);
+        long age = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - stamp;
+        if (age > MaxAgeSeconds)
+            throw new StaleDataException();
 
         uint headerSize = view.ReadUInt32(8);
         uint numEntries = view.ReadUInt32(12);
@@ -59,3 +65,5 @@ public class SharedMemorySource : ISensorSource
         return Encoding.Latin1.GetString(bytes, 0, end);
     }
 }
+
+public class StaleDataException : Exception { }

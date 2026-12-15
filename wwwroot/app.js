@@ -160,6 +160,7 @@ function showData(d) {
 // ---------- 3) حالة الاتصال ----------
 const ERRORS = {
     afterburner_not_running: 'MSI Afterburner is not running',
+    afterburner_stale: 'MSI Afterburner stopped updating',
     invalid_data: 'MSI Afterburner returned unreadable data'
 };
 let lastOk = null;

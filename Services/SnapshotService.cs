@@ -39,5 +39,10 @@ public class SnapshotService
             _log.LogWarning("Invalid shared memory: {Message}", ex.Message);
             return Task.FromResult(DashboardSnapshot.Offline("invalid_data"));
         }
+        catch (StaleDataException)
+        {
+            _log.LogWarning("MSI Afterburner stopped updating");
+            return Task.FromResult(DashboardSnapshot.Offline("afterburner_stale"));
+        }
     }
 }
