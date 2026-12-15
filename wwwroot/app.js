@@ -159,10 +159,9 @@ function showData(d) {
 
 // ---------- 3) حالة الاتصال ----------
 const ERRORS = {
-    unauthorized: 'MSI rejected the credentials',
-    unreachable: 'PC or MSI Remote Server not reachable',
-    timeout: 'MSI Remote Server timed out',
-    invalid_xml: 'MSI returned unreadable data'
+    afterburner_not_running: 'MSI Afterburner is not running',
+    afterburner_stale: 'MSI Afterburner stopped updating',
+    invalid_data: 'MSI Afterburner returned unreadable data'
 };
 let lastOk = null;
 

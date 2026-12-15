@@ -1,6 +1,0 @@
-@riglink_HostAddress = http://localhost:5247
-
-GET {{riglink_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

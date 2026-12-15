@@ -6,10 +6,9 @@ using System.Net.Sockets;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.Configure<MsiRemoteOptions>(builder.Configuration.GetSection("MsiRemote"));
 builder.Services.Configure<DashboardOptions>(
     builder.Configuration.GetSection("Dashboard"));
-builder.Services.AddHttpClient<MsiClient>();
+builder.Services.AddSingleton<ISensorSource, SharedMemorySource>();
 builder.Services.AddScoped<SnapshotService>();
 
 builder.Services.AddControllers();

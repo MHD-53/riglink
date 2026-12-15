@@ -1,6 +1,4 @@
-﻿using System.Net;
-using System.Xml;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using riglink.Models;
 using riglink.Options;
 
@@ -8,49 +6,43 @@ namespace riglink.Services;
 
 public class SnapshotService
 {
-    private readonly MsiClient _msi;
+    private readonly ISensorSource _source;
     private readonly DashboardOptions _dash;
     private readonly ILogger<SnapshotService> _log;
 
-    public SnapshotService(MsiClient msi, IOptions<DashboardOptions> dash,
+    public SnapshotService(ISensorSource source, IOptions<DashboardOptions> dash,
         ILogger<SnapshotService> log)
     {
-        _msi = msi;
+        _source = source;
         _dash = dash.Value;
         _log = log;
     }
 
-    public async Task<DashboardSnapshot> GetAsync(CancellationToken ct)
+    public Task<DashboardSnapshot> GetAsync(CancellationToken ct)
     {
         try
         {
-            var xml = await _msi.GetRawXmlAsync(ct);
-            var sensors = MsiXmlParser.Parse(xml);
+            var sensors = _source.Read();
             double totalRamMb =
                 GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024.0 / 1024.0;
 
-            return SnapshotMapper.Build(sensors, _dash.GpuNumber, totalRamMb);
+            return Task.FromResult(
+                SnapshotMapper.Build(sensors, _dash.GpuNumber, totalRamMb));
         }
-        catch (HttpRequestException ex)
-            when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        catch (FileNotFoundException)
         {
-            _log.LogWarning("MSI rejected the credentials");
-            return DashboardSnapshot.Offline("unauthorized");
+            _log.LogWarning("MSI Afterburner shared memory not found");
+            return Task.FromResult(DashboardSnapshot.Offline("afterburner_not_running"));
         }
-        catch (HttpRequestException ex)
+        catch (InvalidDataException ex)
         {
-            _log.LogWarning("MSI unreachable: {Message}", ex.Message);
-            return DashboardSnapshot.Offline("unreachable");
+            _log.LogWarning("Invalid shared memory: {Message}", ex.Message);
+            return Task.FromResult(DashboardSnapshot.Offline("invalid_data"));
         }
-        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        catch (StaleDataException)
         {
-            _log.LogWarning("MSI request timed out");
-            return DashboardSnapshot.Offline("timeout");
-        }
-        catch (XmlException ex)
-        {
-            _log.LogWarning("Invalid XML: {Message}", ex.Message);
-            return DashboardSnapshot.Offline("invalid_xml");
+            _log.LogWarning("MSI Afterburner stopped updating");
+            return Task.FromResult(DashboardSnapshot.Offline("afterburner_stale"));
         }
     }
 }
