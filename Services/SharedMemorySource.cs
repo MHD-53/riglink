@@ -8,7 +8,7 @@ public class SharedMemorySource : ISensorSource
 {
     private const string MapName = "MAHMSharedMemory";
     private const uint ExpectedSignature = 0x4D41484D; // "MAHM"
-    private const int MaxAgeSeconds = 5;
+    private const int MaxAgeSeconds = 10;
 
     public List<SensorReading> Read()
     {
