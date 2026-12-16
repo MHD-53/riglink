@@ -15,6 +15,7 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddHostedService<RigLink.Services.TrayIconService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
