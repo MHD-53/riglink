@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
-namespace RigLink.Services;
+namespace riglink.Services;
 
 public class TrayIconService : IHostedService
 {
@@ -31,7 +31,7 @@ public class TrayIconService : IHostedService
         using var menu = new ContextMenuStrip();
         using var icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!),
             Text = "RigLink",
             ContextMenuStrip = menu
         };
