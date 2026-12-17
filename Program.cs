@@ -1,6 +1,9 @@
 using riglink.Options;
 using riglink.Services;
 
+System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
+System.Windows.Forms.Application.EnableVisualStyles();
+
 // منع تشغيل نسختين
 using var mutex = new Mutex(true, "RigLink", out bool isFirstInstance);
 if (!isFirstInstance)
