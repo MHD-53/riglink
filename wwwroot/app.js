@@ -223,6 +223,7 @@ async function poll() {
     setTimeout(poll, delay);
 }
 loadConfig().then(poll);
+setInterval(loadConfig, 5000);   //إعادة تحميل الإعدادات 
 
 document.querySelector('.logo').addEventListener('click', function () {
   const el = document.documentElement;

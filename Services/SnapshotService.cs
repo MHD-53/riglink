@@ -10,7 +10,7 @@ public class SnapshotService
     private readonly DashboardOptions _dash;
     private readonly ILogger<SnapshotService> _log;
 
-    public SnapshotService(ISensorSource source, IOptions<DashboardOptions> dash,
+    public SnapshotService(ISensorSource source, IOptionsSnapshot<DashboardOptions> dash,
         ILogger<SnapshotService> log)
     {
         _source = source;

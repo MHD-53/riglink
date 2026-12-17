@@ -8,7 +8,7 @@ public class ConfigController : ControllerBase
 {
     private readonly DashboardOptions _options;
 
-    public ConfigController(IOptions<DashboardOptions> options)
+    public ConfigController(IOptionsSnapshot<DashboardOptions> options)
     {
         _options = options.Value;
     }

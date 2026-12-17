@@ -1,7 +1,18 @@
 using riglink.Options;
 using riglink.Services;
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
+
+System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.PerMonitorV2);
+System.Windows.Forms.Application.EnableVisualStyles();
+
+// منع تشغيل نسختين
+using var mutex = new Mutex(true, "RigLink", out bool isFirstInstance);
+if (!isFirstInstance)
+{
+    System.Windows.Forms.MessageBox.Show(
+        "RigLink is already running. Check the icon next to the clock.",
+        "RigLink");
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,9 +21,9 @@ builder.Services.Configure<DashboardOptions>(
     builder.Configuration.GetSection("Dashboard"));
 builder.Services.AddSingleton<ISensorSource, SharedMemorySource>();
 builder.Services.AddScoped<SnapshotService>();
+builder.Services.AddHostedService<TrayIconService>();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -29,24 +40,5 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.MapControllers();
-
-app.Lifetime.ApplicationStarted.Register(() =>
-{
-    var first = app.Urls.FirstOrDefault();
-    if (first is null) return;
-    var port = new Uri(first.Replace("0.0.0.0", "localhost")
-                            .Replace("[::]", "localhost")).Port;
-
-    var addresses = NetworkInterface.GetAllNetworkInterfaces()
-        .Where(n => n.OperationalStatus == OperationalStatus.Up
-                 && (n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211
-                  || n.NetworkInterfaceType == NetworkInterfaceType.Ethernet))
-        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-        .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
-        .Select(a => a.Address.ToString());
-
-    foreach (var ip in addresses)
-        Console.WriteLine($"RigLink on your network: http://{ip}:{port}/");
-});
 
 app.Run();
