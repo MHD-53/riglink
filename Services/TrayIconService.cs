@@ -5,18 +5,28 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Options;
+using riglink.Options;
+
 namespace riglink.Services;
 
 public class TrayIconService : IHostedService
 {
     private readonly IHostApplicationLifetime _lifetime;
     private readonly IServer _server;
+    private readonly IOptionsMonitor<DashboardOptions> _options;
+    private readonly IHostEnvironment _env;
     private Thread? _thread;
 
-    public TrayIconService(IHostApplicationLifetime lifetime, IServer server)
+    public TrayIconService(IHostApplicationLifetime lifetime, IServer server,
+        IOptionsMonitor<DashboardOptions> options, IHostEnvironment env)
     {
         _lifetime = lifetime;
         _server = server;
+        _options = options;
+        _env = env;
     }
 
     public Task StartAsync(CancellationToken cancellationToken)
@@ -62,6 +72,14 @@ public class TrayIconService : IHostedService
         });
 
         menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(BuildChoice("GPU", "GpuNumber",
+            new[] { ("GPU 1", 1), ("GPU 2", 2) },
+            () => _options.CurrentValue.GpuNumber));
+        menu.Items.Add(BuildChoice("Refresh interval", "RefreshIntervalMs",
+            new[] { ("0.5 s", 500), ("1 s", 1000), ("2 s", 2000), ("5 s", 5000) },
+            () => _options.CurrentValue.RefreshIntervalMs));
+
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (s, e) => _lifetime.StopApplication());
 
         foreach (var item in menu.Items.OfType<ToolStripMenuItem>())
@@ -71,6 +89,40 @@ public class TrayIconService : IHostedService
 
         icon.Visible = true;
         Application.Run();
+    }
+
+    private ToolStripMenuItem BuildChoice(string title, string key,
+    (string Label, int Value)[] choices, Func<int> current)
+    {
+        var parent = new ToolStripMenuItem(title);
+        var dropDown = parent.DropDown;
+        dropDown.Renderer = new CleanMenuRenderer();
+        dropDown.Padding = new Padding(0, 6, 0, 6);
+        dropDown.Opened += (s, e) =>
+        {
+            int round = 3;
+            DwmSetWindowAttribute(dropDown.Handle, 33, ref round, sizeof(int));
+        };
+
+        foreach (var (label, value) in choices)
+        {
+            var item = new ToolStripMenuItem(label) { Padding = new Padding(0, 6, 0, 6) };
+            item.Click += (s, e) => SaveSetting(key, value);
+            parent.DropDownOpening += (s, e) => item.Checked = current() == value;
+            parent.DropDownItems.Add(item);
+        }
+        return parent;
+    }
+
+    private void SaveSetting(string key, int value)
+    {
+        var path = Path.Combine(_env.ContentRootPath, "appsettings.json");
+        var root = JsonNode.Parse(File.ReadAllText(path), documentOptions:
+            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip })!;
+        root["Dashboard"] ??= new JsonObject();
+        root["Dashboard"]![key] = value;
+        File.WriteAllText(path,
+            root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
 
     // المنفذ الذي يعمل عليه السيرفر فعلياً
@@ -141,6 +193,13 @@ public class TrayIconService : IHostedService
             e.TextRectangle = new Rectangle(r.X, 0, r.Width, e.Item.Height);
             e.TextFormat |= TextFormatFlags.VerticalCenter;
             base.OnRenderItemText(e);
+        }
+
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+        {
+            var r = new Rectangle(e.ImageRectangle.X, 0, e.ImageRectangle.Width, e.Item.Height);
+            TextRenderer.DrawText(e.Graphics, "✓", e.Item.Font, r, Color.Black,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
     }
 }
