@@ -23,7 +23,8 @@ public static class SnapshotMapper
             CoreClock: Find(sensors, 32, g),
             MemoryClock: Find(sensors, 34, g),
             Power: Find(sensors, 97, g),
-            VramUsed: Find(sensors, 49, g));
+            VramUsed: Find(sensors, 49, g),
+            FanSpeed: Find(sensors, 16, g));
 
         var cpu = new CpuInfo(
             Temperature: Find(sensors, 128),

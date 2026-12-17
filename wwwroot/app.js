@@ -3,7 +3,7 @@ const SECTIONS = [
     {
         title: 'GPU', group: 'gpu', sensors: [
             ['temperature', 'Temperature', 'gauge'], ['usage', 'Usage', 'gauge'],
-            ['power', 'Power', 'bar'], ['vramUsed', 'VRAM', 'bar'],
+            ['power', 'Power', 'bar'], ['vramUsed', 'VRAM', 'bar'], ['fanSpeed', 'Fan Speed', 'bar'],
             ['coreClock', 'Core Clock', 'num'], ['memoryClock', 'Memory Clock', 'num']]
     },
     {
