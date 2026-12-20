@@ -4,7 +4,8 @@ public record Metric(double? Value, string Unit, double? Max);
 
 public record GpuInfo(
     Metric? Temperature, Metric? Usage, Metric? CoreClock,
-    Metric? MemoryClock, Metric? Power, Metric? VramUsed);
+    Metric? MemoryClock, Metric? Power, Metric? VramUsed,
+    Metric? FanSpeed);
 
 public record CpuInfo(
     Metric? Temperature, Metric? Usage, Metric? Clock, Metric? Power);

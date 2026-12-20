@@ -9,13 +9,22 @@ public static class SnapshotMapper
     {
         uint g = (uint)(gpuNumber - 1);
 
+        // أرقام أنواع حساسات كرت الشاشة
+        int[] gpuIds = { 0, 32, 34, 48, 49, 97 };
+        var gpuSensors = sensors.Where(s => gpuIds.Contains(s.SrcId)).ToList();
+
+        // إن لم يكن الكرت المختار موجوداً، خذ أول كرت متاح
+        if (gpuSensors.Count > 0 && !gpuSensors.Any(s => s.Gpu == g))
+            g = gpuSensors.Min(s => s.Gpu);
+
         var gpu = new GpuInfo(
             Temperature: Find(sensors, 0, g),
             Usage: Find(sensors, 48, g),
             CoreClock: Find(sensors, 32, g),
             MemoryClock: Find(sensors, 34, g),
             Power: Find(sensors, 97, g),
-            VramUsed: Find(sensors, 49, g));
+            VramUsed: Find(sensors, 49, g),
+            FanSpeed: Find(sensors, 16, g));
 
         var cpu = new CpuInfo(
             Temperature: Find(sensors, 128),
