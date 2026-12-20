@@ -37,7 +37,11 @@ if (app.Environment.IsDevelopment())
 app.UseAuthorization();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+        ctx.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.MapControllers();
 
