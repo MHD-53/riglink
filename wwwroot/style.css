@@ -249,3 +249,26 @@ main {
 main.stale {
     opacity: .35;
 }
+
+@media (orientation: portrait) {
+    html {
+        font-size: 4vw;
+    }
+
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow: auto;
+    }
+
+    main {
+        flex: none;
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+
+    .sec-gpu, .sec-cpu, .sec-ram, .sec-fps {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
