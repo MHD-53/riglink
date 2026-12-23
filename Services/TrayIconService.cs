@@ -88,6 +88,16 @@ public class TrayIconService : IHostedService
         menu.Padding = new Padding(0, 6, 0, 6);
 
         icon.Visible = true;
+
+        _lifetime.ApplicationStarted.Register(() =>
+        {
+            var ip = GetLanIp();
+            var text = ip != null
+                ? $"http://{ip}:{GetPort()}"
+                : "No network connection";
+            icon.ShowBalloonTip(5000, "RigLink is running", text, ToolTipIcon.None);
+        });
+
         Application.Run();
     }
 
