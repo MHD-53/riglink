@@ -5,6 +5,7 @@
 	<UseWindowsForms>true</UseWindowsForms>
 	<OutputType>WinExe</OutputType>
 	<ApplicationIcon>RigLink.ico</ApplicationIcon>
+	  <AssemblyTitle>RigLink</AssemblyTitle>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
