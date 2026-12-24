@@ -68,7 +68,7 @@ public class TrayIconService : IHostedService
                 message = $"http://{ip}:{GetPort()}";
                 Clipboard.SetText(message);
             }
-            icon.ShowBalloonTip(3000, "RigLink", message, ToolTipIcon.Info);
+            icon.ShowBalloonTip(3000, "RigLink", message, ToolTipIcon.None);
         });
 
         menu.Items.Add(new ToolStripSeparator());
