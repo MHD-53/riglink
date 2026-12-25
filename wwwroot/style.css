@@ -273,6 +273,10 @@ main.stale {
         display: none;
     }
 
+.empty {
+    grid-column: 1 / -1;
+}
+
 @media (orientation: portrait) {
     html {
         font-size: 4vw;

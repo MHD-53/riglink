@@ -121,9 +121,8 @@ function buildStructure(list) {
         for (const it of list) {
             if (it.sec === sec) tiles += TILES[it.type](it.id, it.label);
         }
-        if (tiles) {
-            html += `<section class="sec-${sec.group}"><h2>${sec.title}</h2><div class="tiles">${tiles}</div></section>`;
-        }
+        if (!tiles) tiles = '<div class="label empty">No sensors enabled</div>';
+        html += `<section class="sec-${sec.group}"><h2>${sec.title}</h2><div class="tiles">${tiles}</div></section>`;
     }
     document.getElementById('app').innerHTML = html;
 }
@@ -149,7 +148,7 @@ function updateTile(it) {
     if (fill) fill.style.width = percent(s).toFixed(1) + '%';
 }
 
-let signature = '';   // بصمة الحساسات المتاحة: إن تغيّرت نعيد بناء الهيكل
+let signature = null;   // بصمة الحساسات المتاحة: إن تغيّرت نعيد بناء الهيكل
 function showData(d) {
     const list = collect(d);
     const sig = list.map(function (it) { return it.id; }).join(',');
