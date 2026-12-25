@@ -149,13 +149,21 @@ function updateTile(it) {
 }
 
 let signature = null;   // بصمة الحساسات المتاحة: إن تغيّرت نعيد بناء الهيكل
+let pendingSig = null;
+let pendingCount = 0;
+
 function showData(d) {
     const list = collect(d);
     const sig = list.map(function (it) { return it.id; }).join(',');
+
     if (sig !== signature) {
+        pendingCount = sig === pendingSig ? pendingCount + 1 : 1;
+        pendingSig = sig;
+        if (signature !== null && pendingCount < 3) return; // ننتظر حتى يثبت التغيير
         buildStructure(list);
         signature = sig;
     }
+    pendingSig = null;
     list.forEach(updateTile);
 }
 
