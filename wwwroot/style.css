@@ -250,6 +250,29 @@ main.stale {
     opacity: .35;
 }
 
+.sec-fps {
+    display: flex;
+    flex-direction: column;
+}
+
+    .sec-fps .tiles {
+        flex: 1 0 auto;
+        align-content: center;
+        text-align: center;
+    }
+
+    .sec-fps .tile:only-child {
+        grid-column: 1 / -1;
+    }
+
+    .sec-fps .tile:only-child .val {
+        font-size: 5rem;
+    }
+
+    .sec-fps .unit {
+        display: none;
+    }
+
 @media (orientation: portrait) {
     html {
         font-size: 4vw;

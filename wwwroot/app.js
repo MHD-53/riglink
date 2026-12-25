@@ -17,7 +17,7 @@ const SECTIONS = [
     },
     {
         title: 'FPS', group: 'fps', sensors: [
-            ['fps', 'FPS', 'big'], ['low', '1% Low', 'big']]
+            ['fps', 'Current', 'big'], ['low', '1% Low', 'big']]
     }
 ];
 
@@ -31,7 +31,10 @@ function buildGroups(d) {
         gpu: d.gpu,
         cpu: d.cpu,
         ram: { used: ram, available: available },
-        fps: { fps: d.fps, low: d.fps1Low }
+        fps: {
+            fps: d.fps,
+            low: d.fps1Low && d.fps1Low.value !== null ? d.fps1Low : null
+        }
     };
 }
 
