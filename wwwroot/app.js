@@ -206,15 +206,19 @@ function fetchSnapshot() {
     return Promise.race([request, timeout]);
 }
 
+let badReads = 0;
+
 async function poll() {
     let delay = intervalMs;
     try {
         const d = await fetchSnapshot();
+        badReads = d.error === 'invalid_data' ? badReads + 1 : 0;
+
         if (d.connected) {
             lastOk = new Date();
             showData(d);
             setStatus(true, 'Connected');
-        } else {
+        } else if (badReads === 0 || badReads >= 3) {
             setStatus(false, ERRORS[d.error] || 'PC disconnected');
             delay = Math.max(intervalMs, 2000);
         }
