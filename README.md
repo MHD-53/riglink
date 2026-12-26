@@ -3,8 +3,24 @@
   RigLink
 </h1>
 
-A live PC hardware dashboard for your phone or tablet.
-RigLink runs on your Windows PC, reads sensor data from **MSI Afterburner**, and serves a clean dark dashboard over your local Wi-Fi.
+<p align="center">
+  A live PC hardware dashboard for your phone or tablet.<br>
+  RigLink runs on your Windows PC, reads sensor data from <b>MSI Afterburner</b>,
+  and serves a clean dark dashboard over your local Wi-Fi.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4" alt=".NET 10">
+  <img src="https://img.shields.io/badge/ASP.NET_Core-Web_API-512BD4" alt="ASP.NET Core Web API">
+  <img src="https://img.shields.io/badge/Platform-Windows_10%2F11-0078D4" alt="Windows 10/11">
+  <img src="https://img.shields.io/github/v/release/MHD-53/riglink" alt="Latest release">
+</p>
+
+<p align="center">
+  <a href="https://github.com/MHD-53/riglink/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Latest_Release-2ea44f?style=for-the-badge" alt="Download RigLink">
+  </a>
+</p>
 
 ![RigLink dashboard](docs/screenshot.png)
 
@@ -100,3 +116,5 @@ Dashboard (HTML, CSS, JavaScript) on your phone
 - The backend reads Afterburner's shared memory, so no Remote Server or password is needed.
 - The dashboard polls `/api/snapshot` and updates the page without reloading.
 - Plain HTML, CSS and JavaScript, with no frontend frameworks.
+
+© 2026 MHD-53. All rights reserved.
